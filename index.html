@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#1b7f5c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sistema Docente">
+<meta name="apple-mobile-web-app-title" content="Sistema docente">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Sistema Docente</title>
+<title>Sistema docente</title>
 <style>
 :root{--bg:#f3f6fb;--grid:#dbe4f2;--ink:#14213d;--muted:#5b6b88;--card:#fff;--line:#c9d5ea;--red:#c62828;--ok:#1b7f5c;--warn:#b45309;--info:#2b4a9b;--accent:#1b7f5c;--onfill:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1626;--grid:#1a2540;--ink:#e8edf8;--muted:#93a1bf;--card:#16203a;--line:#2b3a5e;--red:#ff7b86;--ok:#4cc79b;--warn:#f6ad55;--info:#8fb0ff;--accent:#4cc79b;--onfill:#0f1626}}
@@ -93,6 +93,17 @@ input[type=checkbox]{width:auto;min-width:18px;height:18px;margin:3px 0 0;accent
 .kpi{border:1px solid var(--line);border-radius:8px;padding:10px}
 .kpi b{display:block;font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
 .kpi span{font-size:.8rem;color:var(--muted)}
+.pod{display:flex;align-items:flex-end;gap:8px;margin:6px 0 14px}
+.pod>div{flex:1;border:1px solid var(--line);border-radius:10px 10px 0 0;padding:10px 6px;text-align:center;min-width:0}
+.pod .m{font-size:1.6rem;line-height:1}
+.pod .au{font-weight:800;font-size:1.05rem}
+.pod .pt{font-weight:800;font-size:1.3rem;color:var(--accent)}
+.pod .s1{min-height:150px;border-color:#d4a017;border-width:2px}
+.pod .s2{min-height:120px}
+.pod .s3{min-height:100px}
+.pod small{display:block;color:var(--muted);font-size:.75rem;overflow-wrap:anywhere}
+.cwrap label.ck{display:flex;gap:8px;align-items:center;color:var(--ink);margin:4px 0 12px}
+.cwrap label.ck input{width:20px;height:20px}
 .al{list-style:none;margin:0;padding:0}
 .al li{padding:9px 0;border-bottom:1px solid var(--line)}
 .al .tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 9px;margin:4px 6px 0 0;border:1px solid var(--red);color:var(--red)}
@@ -174,6 +185,7 @@ td.g.low{color:var(--red)}
   <button class="tab" role="tab" id="t2" aria-selected="false" aria-controls="p2" type="button">Resumen asistencia</button>
   <button class="tab" role="tab" id="t6" aria-selected="false" aria-controls="p6" type="button">Reportes</button>
   <button class="tab" role="tab" id="t9" aria-selected="false" aria-controls="p9" type="button">Recuperación</button>
+  <button class="tab" role="tab" id="t10" aria-selected="false" aria-controls="p10" type="button">Concurso</button>
   <button class="tab" role="tab" id="t8" aria-selected="false" aria-controls="p8" type="button">Matrícula</button>
   <button class="tab" role="tab" id="t3" aria-selected="false" aria-controls="p3" type="button">Cursos y alumnos</button>
 </div>
@@ -366,6 +378,29 @@ td.g.low{color:var(--red)}
     <h2>En recuperación (<span id="rrn">0</span>)</h2>
     <ul class="al" id="rrl"></ul>
   </div>
+</section>
+
+<!-- Concurso de promedios por aula -->
+<section id="p10" role="tabpanel" aria-labelledby="t10" hidden class="cwrap">
+  <div class="card">
+    <h2>Concurso de promedios por aula</h2>
+    <div class="row2">
+      <div class="f"><label for="cmode">Quiénes compiten</label><select id="cmode"><option value="all">Todas juntas</option><option value="grade">Por grado</option></select></div>
+      <div class="f"><label for="cmat">Promedio de</label><select id="cmat"></select></div>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="cper">Periodo</label><select id="cper"><option value="0">Año completo</option><option value="1">Bimestre 1</option><option value="2">Bimestre 2</option><option value="3">Bimestre 3</option><option value="4">Bimestre 4</option></select></div>
+      <div class="f"><label for="cw">Asistencia en el puntaje</label><select id="cw"><option value="0">No contar</option><option value="10">10 %</option><option value="20">20 %</option><option value="30">30 %</option></select></div>
+    </div>
+    <p class="note" id="cscope" style="margin:0 0 10px"></p>
+    <div class="ctl">
+      <button class="btn" id="cposter" type="button">Cartel para imprimir (PDF)</button>
+      <button class="btn sec" id="cpdf" type="button">Tabla en PDF</button>
+      <button class="btn sec" id="cxls" type="button">Excel</button>
+    </div>
+    <p class="status" id="cmsg" role="status"></p>
+  </div>
+  <div id="cres"></div>
 </section>
 
 <!-- Matrícula -->
@@ -588,7 +623,7 @@ function stats(c,from,to){
 
 /* ---------- Pestañas y encabezado ---------- */
 function showTab(n){
-  [1,2,3,4,5,6,7,8,9].forEach(function(i){
+  [1,2,3,4,5,6,7,8,9,10].forEach(function(i){
     $("p"+i).hidden=i!==n;
     $("t"+i).setAttribute("aria-selected",i===n?"true":"false");
   });
@@ -601,8 +636,9 @@ function showTab(n){
   if(n===7)renderGroupsTab();
   if(n===8)renderMatr();
   if(n===9)renderRec();
+  if(n===10)renderContest();
 }
-function curTab(){return [1,2,3,4,5,6,7,8,9].filter(function(i){return !$("p"+i).hidden})[0]}
+function curTab(){return [1,2,3,4,5,6,7,8,9,10].filter(function(i){return !$("p"+i).hidden})[0]}
 var GN={1:"Primer grado",2:"Segundo grado",3:"Tercer grado",4:"Cuarto grado",5:"Quinto grado"};
 function matching(){return DB.courses.filter(function(c){return c.grado===DB.sel.g&&c.seccion===DB.sel.s})}
 function sortCourses(){DB.courses.sort(function(a,b){return a.grado.localeCompare(b.grado)||a.seccion.localeCompare(b.seccion)||a.area.localeCompare(b.area)})}
@@ -643,6 +679,7 @@ $("t6").onclick=function(){showTab(6)};
 $("t7").onclick=function(){showTab(7)};
 $("t8").onclick=function(){showTab(8)};
 $("t9").onclick=function(){showTab(9)};
+$("t10").onclick=function(){showTab(10)};
 function renderAll(){renderCsel();showTab(curTab()||1)}
 
 /* ---------- Tomar asistencia ---------- */
@@ -1189,6 +1226,13 @@ function makePdf(){
     });
     y-=10;
   }
+  function Tc(str,cx,yy,size,bold,rgb){
+    var w=tw(str,size,bold);
+    ops.push((rgb||"0 0 0")+" rg BT /"+(bold?"F2":"F1")+" "+size+" Tf "+(cx-w/2).toFixed(2)+" "+yy.toFixed(2)+" Td ("+enc(String(str))+") Tj ET");
+  }
+  function rect(x,yy,w,h,rgb,stroke){
+    ops.push(stroke?(rgb+" RG 3 w "+x.toFixed(2)+" "+yy.toFixed(2)+" "+w.toFixed(2)+" "+h.toFixed(2)+" re S"):(rgb+" rg "+x.toFixed(2)+" "+yy.toFixed(2)+" "+w.toFixed(2)+" "+h.toFixed(2)+" re f"));
+  }
   function finish(label){
     var n=pages.length;
     pages.forEach(function(p,i){
@@ -1217,7 +1261,7 @@ function makePdf(){
     for(var q=0;q<out.length;q++)u[q]=out.charCodeAt(q)&255;
     return u;
   }
-  return {W:W,M:M,newPage:newPage,T:T,heading:heading,para:para,table:table,finish:finish,getY:function(){return y},setY:function(v){y=v}};
+  return {W:W,H:H,M:M,Tc:Tc,rect:rect,tw:tw,wrap:wrap,newPage:newPage,T:T,heading:heading,para:para,table:table,finish:finish,getY:function(){return y},setY:function(v){y=v}};
 }
 function pdfBytes(c,st,from,to){
   var P=makePdf();P.newPage();attPdf(P,c,st,from,to);
@@ -1911,6 +1955,169 @@ $("rxls").onclick=function(){
     {name:"Detalle",xml:sheetXml(det,[10,40,26,11,18],[])}
   ]));
   say("rmsg","Se descargó el Excel (también sirve para Google Sheets).");
+};
+
+
+/* ---------- Concurso de promedios por aula ---------- */
+var cInit=false;
+function cOpts(){
+  return {mode:$("cmode").value,area:$("cmat").value,per:+$("cper").value,w:(+$("cw").value)/100};
+}
+function cScoreLabel(o){
+  return (o.area||"Todos los cursos")+" · "+(o.per?"Bimestre "+o.per:"Promedio anual")+(o.w?" · asistencia "+Math.round(o.w*100)+" % del puntaje":"");
+}
+function cCompute(o){
+  var out=[];
+  GR.forEach(function(g){SEC.forEach(function(se){
+    var cs=DB.courses.filter(function(c){return c.grado===g&&c.seccion===se&&(!o.area||c.area===o.area)});
+    var all=DB.courses.filter(function(c){return c.grado===g&&c.seccion===se});
+    if(!all.some(function(c){return c.students.length}))return;
+    var sv={},names={},pcts=[];
+    cs.forEach(function(c){
+      var st=stats(c);
+      st.rows.forEach(function(r){if(r.pct!==null)pcts.push(r.pct)});
+      c.students.forEach(function(s){
+        var v=o.per?perAvg(c,o.per,s.id):yearAvg(c,s.id);
+        names[s.id]=s.name;
+        if(v!==null){(sv[s.id]=sv[s.id]||[]).push(v)}
+      });
+    });
+    var ids=Object.keys(sv),avgs=ids.map(function(id){return {name:names[id],v:sv[id].reduce(function(a,b){return a+b},0)/sv[id].length}});
+    var avg=avgs.length?avgs.reduce(function(a,b){return a+b.v},0)/avgs.length:null;
+    var att=pcts.length?pcts.reduce(function(a,b){return a+b},0)/pcts.length:null;
+    var score=avg===null?null:(o.w&&att!==null?avg*(1-o.w)+(att/100*20)*o.w:avg);
+    var best=[],bv=null;
+    avgs.forEach(function(x){var r=Math.round(x.v*100)/100;if(bv===null||r>bv){bv=r;best=[x.name]}else if(r===bv)best.push(x.name)});
+    best.sort(function(a,b){return a.localeCompare(b,"es")});
+    out.push({g:g,s:se,avg:avg,att:att,score:score,n:avgs.length,tot:all[0]?Math.max.apply(null,all.map(function(c){return c.students.length})):0,best:best,bestV:bv});
+  })});
+  return out;
+}
+function cGroups(o){
+  var list=cCompute(o),sets=o.mode==="grade"?GR.map(function(g){return {title:GN[g],items:list.filter(function(x){return x.g===g})}}):[{title:"Todas las aulas",items:list}];
+  sets=sets.filter(function(x){return x.items.length});
+  sets.forEach(function(x){
+    x.items.sort(function(a,b){
+      if(a.score===null&&b.score===null)return a.g.localeCompare(b.g)||a.s.localeCompare(b.s);
+      if(a.score===null)return 1;if(b.score===null)return -1;
+      return Math.round(b.score*100)-Math.round(a.score*100)||a.g.localeCompare(b.g)||a.s.localeCompare(b.s);
+    });
+    var rk=0,prev=null;
+    x.items.forEach(function(it,i){
+      if(it.score===null){it.rank=0;return}
+      var r=Math.round(it.score*100);
+      if(r!==prev){rk=i+1;prev=r}
+      it.rank=rk;
+    });
+  });
+  return sets;
+}
+function f2(v){return v===null?"–":(Math.round(v*100)/100).toFixed(2)}
+function cAula(it){return it.g+".° "+it.s}
+var MEDAL={1:"🥇",2:"🥈",3:"🥉"};
+function cEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function cBest(it){return it.best.length?it.best.join(" / ")+" ("+f2(it.bestV)+")":"–"}
+function renderContest(){
+  if(!cInit){
+    var sel=$("cmat");sel.textContent="";
+    var o0=document.createElement("option");o0.value="";o0.textContent="Todos los cursos (general)";sel.appendChild(o0);
+    AREAS.forEach(function(a){var o=document.createElement("option");o.value=a;o.textContent=a;sel.appendChild(o)});
+    ["cmode","cmat","cper","cw"].forEach(function(id){$(id).onchange=renderContest});
+    cInit=true;
+  }
+  var o=cOpts(),sets=cGroups(o),box=$("cres");box.textContent="";
+  $("cscope").textContent=cScoreLabel(o)+". Puntaje sobre 20 (promedio de los promedios de cada alumno).";
+  if(!sets.length){var c0=cEl("div","card");c0.appendChild(cEl("p","note","Aún no hay aulas con alumnos. Ve a Matrícula para repartirlos."));box.appendChild(c0);return}
+  sets.forEach(function(x){
+    var card=cEl("div","card");card.appendChild(cEl("h2","",x.title));
+    var ranked=x.items.filter(function(i){return i.rank>0}),pod=ranked.filter(function(i){return i.rank<=3});
+    if(pod.length){
+      var row=cEl("div","pod"),order=[];
+      var top=pod.slice(0,3);
+      if(top.length===3)order=[top[1],top[0],top[2]];else if(top.length===2)order=[top[1],top[0]];else order=top;
+      order.forEach(function(it){
+        var d=cEl("div","s"+Math.min(it.rank,3));
+        d.appendChild(cEl("div","m",MEDAL[it.rank]||""));
+        d.appendChild(cEl("div","au",cAula(it)));
+        d.appendChild(cEl("div","pt",f2(it.score)));
+        d.appendChild(cEl("small","","Mejor alumno: "+it.best.join(" / ")));
+        row.appendChild(d);
+      });
+      card.appendChild(row);
+    }
+    var ul=cEl("ul","al");
+    x.items.forEach(function(it){
+      var li=cEl("li"),st=cEl("strong","",(it.rank?it.rank+".º  ":"")+(MEDAL[it.rank]?MEDAL[it.rank]+" ":"")+cAula(it)+(it.score!==null?" — "+f2(it.score):" — sin notas"));
+      li.appendChild(st);li.appendChild(document.createElement("br"));
+      var det=cEl("span","note","Promedio "+f2(it.avg)+" · Asistencia "+(it.att===null?"–":Math.round(it.att)+" %")+" · "+it.n+" de "+it.tot+" alumnos con nota");
+      det.style.margin="0";li.appendChild(det);
+      if(it.best.length){li.appendChild(document.createElement("br"));var b=cEl("span","note","Mejor alumno: "+cBest(it));b.style.margin="0";li.appendChild(b)}
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);box.appendChild(card);
+  });
+}
+function cNoData(sets){return !sets.some(function(x){return x.items.some(function(i){return i.rank>0})})}
+$("cpdf").onclick=function(){
+  var o=cOpts(),sets=cGroups(o);
+  if(cNoData(sets)){say("cmsg","Todavía no hay notas para armar el ranking.",true);return}
+  var P=makePdf();P.newPage();
+  P.T("Concurso de promedios por aula",P.M,P.getY()-18,18,true);P.setY(P.getY()-28);
+  P.para(cScoreLabel(o)+" · Emitido: "+new Date().toLocaleDateString("es-PE"),9);
+  sets.forEach(function(x){
+    P.heading(x.title,12);
+    P.table([{w:40,a:"c"},{w:70,a:"c"},{w:70,a:"c"},{w:80,a:"c"},{w:70,a:"c"},{w:70,a:"c"},{w:330}],["Puesto","Aula","Promedio","Asistencia","Puntaje","Alumnos","Mejor alumno"],
+      x.items.map(function(it){return [{t:it.rank?String(it.rank):"–",a:"c",b:it.rank>0&&it.rank<=3},{t:cAula(it),a:"c"},{t:f2(it.avg),a:"c"},{t:it.att===null?"–":Math.round(it.att)+" %",a:"c"},{t:f2(it.score),a:"c",b:true},{t:String(it.n),a:"c"},cBest(it)]}));
+  });
+  saveFile("concurso-promedios-aulas.pdf",new Blob([P.finish("Concurso de promedios por aula")],{type:"application/pdf"}));
+  say("cmsg","Se descargó la tabla en PDF.");
+};
+$("cxls").onclick=function(){
+  var o=cOpts(),sets=cGroups(o);
+  if(cNoData(sets)){say("cmsg","Todavía no hay notas para armar el ranking.",true);return}
+  var r=[[C("Concurso de promedios por aula — "+cScoreLabel(o),XS.title)],[],hdrRow(["Grupo","Puesto","Aula","Promedio","Asistencia %","Puntaje","Alumnos con nota","Mejor alumno","Nota mejor alumno"])];
+  var h=[[C("Cuadro de honor — mejor alumno de cada aula",XS.title)],[],hdrRow(["Aula","Alumno","Promedio"])];
+  sets.forEach(function(x){
+    x.items.forEach(function(it){
+      r.push([C(x.title,XS.txt),it.rank?N(it.rank,XS.ctr):C("–",XS.ctr),C(cAula(it),XS.ctr),it.avg===null?C("–",XS.ctr):N(Math.round(it.avg*100)/100,XS.ctr),it.att===null?C("–",XS.ctr):N(Math.round(it.att),XS.ctr),it.score===null?C("–",XS.ctr):N(Math.round(it.score*100)/100,XS.ctr),N(it.n,XS.ctr),C(it.best.join(" / "),XS.txt),it.bestV===null?C("–",XS.ctr):N(it.bestV,XS.ctr)]);
+    });
+  });
+  cCompute(o).forEach(function(it){if(it.best.length)h.push([C(cAula(it),XS.ctr),C(it.best.join(" / "),XS.txt),N(it.bestV,XS.ctr)])});
+  saveFile("concurso-promedios-aulas.xlsx",xlsxPack([
+    {name:"Ranking",xml:sheetXml(r,[18,8,10,11,13,10,16,40,16],[])},
+    {name:"Cuadro de honor",xml:sheetXml(h,[10,44,12],[])}
+  ]));
+  say("cmsg","Se descargó el Excel (también sirve para Google Sheets).");
+};
+$("cposter").onclick=function(){
+  var o=cOpts(),sets=cGroups(o);
+  if(cNoData(sets)){say("cmsg","Todavía no hay notas para armar el cartel.",true);return}
+  var P=makePdf(),W=P.W,H=P.H,cx=W/2;
+  sets.forEach(function(x){
+    var top=x.items.filter(function(i){return i.rank>0&&i.rank<=3});
+    if(!top.length)return;
+    P.newPage();
+    P.rect(34,34,W-68,H-68,"0.83 0.63 0.09",true);
+    P.rect(42,42,W-84,H-84,"0.12 0.29 0.61",true);
+    P.Tc("CONCURSO DE PROMEDIOS POR AULA",cx,H-82,34,true,"0.08 0.13 0.24");
+    P.Tc(x.title+" · "+cScoreLabel(o),cx,H-108,12,false,"0.35 0.4 0.5");
+    var cols={1:"0.83 0.63 0.09",2:"0.62 0.65 0.7",3:"0.72 0.45 0.2"},hs={1:230,2:175,3:140},base=95,bw=215,gap=18;
+    var seq=top.slice(0,3),ord=seq.length>=3?[seq[1],seq[0],seq[2]]:(seq.length===2?[seq[1],seq[0]]:seq),tot=ord.length*bw+(ord.length-1)*gap,x0=cx-tot/2;
+    ord.forEach(function(it,i){
+      var rk=it.rank;
+      var bx=x0+i*(bw+gap),h=hs[Math.min(rk,3)];
+      P.rect(bx,base,bw,h,cols[Math.min(rk,3)]);
+      P.Tc(String(rk)+".º PUESTO",bx+bw/2,base+h-30,16,true,"1 1 1");
+      P.Tc(cAula(it),bx+bw/2,base+h-72,34,true,"1 1 1");
+      P.Tc(f2(it.score)+" pts",bx+bw/2,base+h-104,20,true,"1 1 1");
+      if(rk===1)P.Tc("¡Felicitaciones!",bx+bw/2,base+h-136,14,false,"1 1 1");
+      var nm=it.best.join(" / "),ln=P.wrap("Mejor alumno: "+nm,bw-16,9,false);
+      ln.slice(0,2).forEach(function(l,k){P.Tc(l,bx+bw/2,base+14-(k*11)+(ln.length>1?8:0),9,false,"1 1 1")});
+    });
+    P.Tc("Puntaje sobre 20 · Emitido: "+new Date().toLocaleDateString("es-PE"),cx,56,9,false,"0.35 0.4 0.5");
+  });
+  saveFile("cartel-concurso-aulas.pdf",new Blob([P.finish("Concurso de promedios por aula")],{type:"application/pdf"}));
+  say("cmsg","Se descargó el cartel (una hoja horizontal por cada grupo).");
 };
 
 /* ---------- Importar alumnos desde archivos (PDF, Word, Excel, CSV, TXT) ---------- */
